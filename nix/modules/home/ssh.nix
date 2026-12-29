@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   sshAuthSock =
     if config.myConfig.host.isDarwin then
@@ -42,7 +42,7 @@ in
         IdentityFile = "~/.ssh/github-1p-public.pub";
         IdentitiesOnly = true;
       };
-      "*" = {
+      "*" = lib.mkIf config.myConfig.onePassword.enable {
         # The embedded quotes are load-bearing: the macOS socket path
         # contains a space ("Group Containers").
         IdentityAgent = ''"${sshAuthSock}"'';

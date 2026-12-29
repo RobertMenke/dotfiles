@@ -27,8 +27,21 @@ in
       };
       signingKey = mkOption {
         type = types.str;
-        description = "SSH public key used by 1Password to sign commits.";
+        description = ''
+          SSH public key used by 1Password to sign commits. Not needed when
+          `myConfig.onePassword.enable` is false.
+        '';
       };
+    };
+
+    onePassword.enable = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Whether git signs commits with the 1Password desktop app (git.nix) and
+        ssh uses its agent (ssh.nix). Both need someone at the screen to
+        approve each use, so turn this off on headless hosts.
+      '';
     };
 
     host = {
