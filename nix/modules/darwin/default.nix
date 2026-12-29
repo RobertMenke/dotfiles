@@ -1,4 +1,12 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  inherit (config.myConfig) headless;
+in
 {
   # System-level config that's identical across hosts. Per-host bits
   # (system.primaryUser, users.users.<name>, ids.gids.nixbld) live in
@@ -6,12 +14,18 @@
 
   # Window manager. Defaults to AeroSpace on every host; override with
   # `myConfig.windowManager = "yabai"` in a host file.
-  imports = [ ./window-manager.nix ];
-
-  environment.systemPackages = with pkgs; [
-    rustup
-    go
+  imports = [
+    ./options.nix
+    ./window-manager.nix
   ];
+
+  environment.systemPackages = lib.optionals (!headless) (
+    with pkgs;
+    [
+      rustup
+      go
+    ]
+  );
 
   nix.package = pkgs.nix;
   nix.settings.experimental-features = "nix-command flakes";
@@ -27,5 +41,5 @@
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 
-  fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono ];
+  fonts.packages = lib.optionals (!headless) [ pkgs.nerd-fonts.jetbrains-mono ];
 }

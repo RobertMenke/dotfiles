@@ -14,8 +14,8 @@ in
   # Tiling window manager selection.
   #
   # yabai and AeroSpace both take ownership of every window on the system, so
-  # exactly one of them may run at a time. This option picks the winner and
-  # wires up the matching launchd agents.
+  # at most one of them may run at a time. This option picks the winner and
+  # wires up the matching launchd agents, or runs neither with "none".
   #
   # NOTE: this is the *darwin-level* `myConfig`, distinct from the
   # home-manager-level `myConfig.*` declared in modules/home/options.nix. Set
@@ -25,18 +25,21 @@ in
     type = lib.types.enum [
       "yabai"
       "aerospace"
+      "none"
     ];
     default = "aerospace";
     example = "yabai";
     description = ''
       Which tiling window manager to run. Every host sets this explicitly in
-      hosts/<name>/default.nix; both are currently on "yabai". The default
-      below only applies to a host that has not yet made a choice.
+      hosts/<name>/default.nix; personal and work are currently on "yabai",
+      mini on "none". The default below only applies to a host that has not
+      yet made a choice.
 
       "aerospace" → services.aerospace, configured by
                     ../../../aerospace/aerospace.toml.
       "yabai"     → services.yabai + services.skhd, configured by
                     ../../../yabai/yabairc and ../../../skhd/skhdrc.
+      "none"      → neither, for hosts that are rarely used graphically.
     '';
   };
 

@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (config.myConfig) user;
+  inherit (config.myConfig) user onePassword;
   inherit (config.myConfig.host) isDarwin;
 in
 {
@@ -25,15 +25,15 @@ in
       user = {
         name = user.fullName;
         email = user.email;
-        signingKey = user.signingKey;
+        signingKey = lib.mkIf onePassword.enable user.signingKey;
       };
       pull = {
         rebase = false;
       };
       commit = {
-        gpgsign = true;
+        gpgsign = onePassword.enable;
       };
-      gpg = {
+      gpg = lib.mkIf onePassword.enable {
         format = "ssh";
         ssh = {
           program =

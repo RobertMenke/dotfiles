@@ -2,11 +2,12 @@
 #  Robert's nix-darwin + home-manager flake
 # =============================================================================
 #
-#  This flake defines two darwin configurations and one standalone
+#  This flake defines three darwin configurations and one standalone
 #  home-manager configuration:
 #
 #      darwinConfigurations."personal"  → user "robert"
 #      darwinConfigurations."work"      → user "robertmenke"
+#      darwinConfigurations."mini"      → headless Mac mini (home server)
 #      homeConfigurations."omarchy"     → user "robert" on Omarchy (Arch)
 #
 #  Layout:
@@ -17,11 +18,13 @@
 #      modules/
 #        darwin/                # host-agnostic nix-darwin config
 #        home/                  # host-agnostic home-manager config
+#          minimal.nix          # smaller entry point, used by mini
 #          options.nix          # `myConfig.*` options consumed by all modules
 #        omarchy/               # home-manager config only for Omarchy hosts
 #      hosts/
 #        personal/              # per-host config: myConfig values + users.users
 #        work/
+#        mini/                  # by-hand setup steps are listed in here
 #        omarchy/               # home-manager-only host (no nix-darwin)
 #      attic/                   # parking lot for unused modules
 #
@@ -37,11 +40,12 @@
 #      `myConfig.dotfiles.liveSourceDir` is set), and
 #    * schedules a weekly `nh clean` run.
 #
-#  Because the darwin configs are named "personal"/"work" (not the machine's
-#  hostname), you have to pass the configuration name with `-H`:
+#  Because the darwin configs are named "personal"/"work"/"mini" (not the
+#  machine's hostname), you have to pass the configuration name with `-H`:
 #
 #      nh darwin switch -H personal
 #      nh darwin switch -H work
+#      nh darwin switch -H mini
 #
 #  Other useful `nh darwin` subcommands:
 #
@@ -158,6 +162,7 @@
     {
       darwinConfigurations.personal = mkDarwin "personal";
       darwinConfigurations.work = mkDarwin "work";
+      darwinConfigurations.mini = mkDarwin "mini";
 
       homeConfigurations.omarchy = mkHome {
         hostName = "omarchy";
