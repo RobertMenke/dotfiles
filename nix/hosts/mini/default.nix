@@ -33,6 +33,13 @@
 #   Development account:
 #     * gh auth login, with a token limited to the repositories it needs.
 #
+#   Claude Remote Control (nix starts it at login; see the launchd agent below):
+#     * claude auth login
+#     * mkdir -p ~/Projects && cd ~/Projects && claude    # trust the folder
+#     * claude remote-control    # answer any first-run question, then Ctrl-C
+#     * If the phone loses the mini, the sign-in has probably expired. Run
+#       `claude auth login` over ssh; the agent picks it up within a minute.
+#
 #   Plain ssh (the local fallback; Tailscale SSH doesn't need this):
 #     * Password login is off, so add a public key to ~/.ssh/authorized_keys.
 #
@@ -40,7 +47,7 @@
 #     * sudo install -m 600 /dev/null /etc/nextdns-link-url
 #     * sudo vim /etc/nextdns-link-url    # paste the link URL, nothing else
 # -----------------------------------------------------------------------------
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   # PLACEHOLDERS until the mini is set up. This is the only place its macOS
   # account names appear.
@@ -53,6 +60,15 @@ let
   devUid = 501;
 
   nextdnsUrlFile = "/etc/nextdns-link-url";
+
+  # Permission prompts stay on: they can be answered from the phone, and this
+  # machine also runs Home Assistant.
+  claudeRemoteControl = pkgs.writeShellScript "claude-remote-control" ''
+    export PATH="${config.environment.systemPath}"
+    mkdir -p "$HOME/Projects"
+    cd "$HOME/Projects" || exit 1
+    exec ${pkgs.claude-code}/bin/claude remote-control --permission-mode default
+  '';
 in
 {
   system.primaryUser = adminUser;
@@ -132,6 +148,22 @@ in
         };
         # Nobody is at the screen to approve 1Password prompts.
         onePassword.enable = false;
+      };
+
+      # Keeps Claude Code reachable from the Claude mobile app. It exits when
+      # signed out or after a long network outage, so launchd keeps retrying.
+      # An agent, not a daemon: the sign-in lives in the login keychain, so
+      # this needs devUser to be the automatic-login account.
+      launchd.agents.claude-remote-control = {
+        enable = true;
+        config = {
+          ProgramArguments = [ "${claudeRemoteControl}" ];
+          RunAtLoad = true;
+          KeepAlive = true;
+          ThrottleInterval = 60;
+          StandardOutPath = "/Users/${devUser}/Library/Logs/claude-remote-control.log";
+          StandardErrorPath = "/Users/${devUser}/Library/Logs/claude-remote-control.log";
+        };
       };
     };
   };
