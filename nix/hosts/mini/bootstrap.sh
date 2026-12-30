@@ -78,7 +78,8 @@
 #  5. Afterwards
 #  -----------------------------------------------------------------------------
 #
-#    * Tailscale and Home Assistant: see the by-hand steps in ./default.nix.
+#    * Tailscale, Home Assistant and Claude Remote Control: see the by-hand
+#      steps in ./default.nix.
 #    * GitHub: `gh auth login`, with a token limited to the repos it needs.
 #    * Later changes: `nh darwin switch ~/dotfiles/nix -H mini`
 #
@@ -273,6 +274,19 @@ check_settings() {
     ok "Tailscale is connected"
   else
     todo "Sign in to Tailscale: see the by-hand steps in nix/hosts/$host/default.nix"
+  fi
+
+  if claude auth status >/dev/null 2>&1; then
+    ok "Claude Code is signed in"
+  else
+    todo "Sign in to Claude Code: claude auth login"
+  fi
+
+  if launchctl print "gui/$(id -u)/org.nix-community.home.claude-remote-control" 2>/dev/null |
+    grep -q 'state = running'; then
+    ok "Claude Remote Control is running"
+  else
+    todo "Claude Remote Control isn't running: see ~/Library/Logs/claude-remote-control.log"
   fi
 
   echo "  LOOK   Energy → 'Start up when power is connected' must be Always. This can't read it"
